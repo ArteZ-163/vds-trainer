@@ -68,6 +68,12 @@ main{max-width:1000px;margin:0 auto;padding:20px max(4vw,16px) 48px}
 .lc .t .k{font-weight:700;font-size:15px;display:block}
 .lc.hide .t span{filter:blur(5px)}
 .lc .m{float:right;font-size:12px;color:var(--mut)}
+.res{display:flex;gap:12px;align-items:center}
+.kz{flex:none;font:700 clamp(24px,4vw,32px)/1 "Space Grotesk",sans-serif;color:#fff;background:var(--co);border-radius:6px;padding:8px 14px;min-width:64px;text-align:center}
+.fb.ok .kz{background:var(--ok)}.fb.bad .kz{background:var(--bad)}
+.kzc{position:absolute;right:10px;top:8px;font:700 26px/1 "Space Grotesk",sans-serif;color:#fff;background:var(--co);border-radius:6px;padding:6px 12px;animation:pop .25s ease}
+.okz{margin-left:auto;flex:none;font:700 14px "Space Grotesk",sans-serif;padding:2px 8px;border-radius:4px;background:var(--zone);color:var(--mut)}
+.opt.ok .okz{background:var(--ok);color:#fff}.opt.img .okz{position:absolute;right:6px;top:6px}
 .why{margin-top:6px;font-size:14px;color:var(--mut);max-width:70ch}
 .vws{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.vw{font-size:13px;border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--zone)}
 dialog{border:2px solid var(--ink);border-radius:6px;padding:0;max-width:min(760px,94vw);width:100%;background:var(--bg);color:var(--ink)}
@@ -87,7 +93,7 @@ dialog::backdrop{background:rgba(6,10,30,.55)}
 .miss img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:4px;padding:4px;flex:none}
 .pop{animation:pop .25s ease}@keyframes pop{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.pop{animation:none}.prog i{transition:none}}
-@media(max-width:700px){.sheet{grid-template-columns:1fr}.card{border-right:0;border-bottom:2px solid var(--ink);min-height:220px}.ans.g{grid-template-columns:1fr 1fr}.opt.img{min-height:110px}}
+@media(max-width:700px){.sheet{grid-template-columns:1fr}.card{border-right:0;border-bottom:2px solid var(--ink);min-height:0;padding:28px 16px 14px}.card img{height:150px}.ans{padding:12px;gap:8px}.opt{min-height:48px;padding:10px 12px}.ans.g{grid-template-columns:1fr 1fr}.opt.img{min-height:100px}.opt.img img{height:76px}.foot{position:sticky;bottom:0;z-index:5;background:var(--bg);box-shadow:0 -6px 16px rgba(0,0,0,.18);padding:10px 12px}.foot.idle{display:none}.strip{padding-bottom:10px}.strip h1{font-size:20px}.tabs{flex-wrap:nowrap;overflow-x:auto;width:100%}.tabs button{flex:none;padding:6px 10px;font-size:13px;min-height:38px}.instl{min-height:28px;margin-top:2px}main{padding-top:12px}.bar{margin-bottom:10px}.prog{margin-bottom:10px}.card img{height:130px}.why{font-size:13.5px}.kzc{font-size:22px}}
 @media(max-width:420px){.ans.g.t{grid-template-columns:1fr}}
 </style></head><body>
 <header class="strip"><div><h1>VdS-Symbole Trainer</h1><small>Symbole nach VdS 2135 · Einbruchmeldetechnik</small><br><button id="inst" class="instl">Als App speichern</button><button id="thm" class="instl" style="margin-left:16px">Helles Design</button></div>
@@ -130,15 +136,18 @@ function next(){if(R.i>=R.q.length)return end();const s=R.q[R.i],m=st.mode;R.cur
  if(m==='name'){R.o=opts(s);h+=`<div class="card"><span class="tag">Frage ${R.i+1} von ${R.q.length}</span><img src="${s.src}" alt="Symbol"></div><div class="ans">${R.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="n">${j+1}</span><span>${esc(o.t)}</span></button>`).join('')}</div>`}
  else if(m==='sym'){R.o=opts(s);h+=`<div class="card"><span class="tag">Frage ${R.i+1} von ${R.q.length}</span><div class="q">${esc(s.t)}</div></div><div class="ans g">${R.o.map((o,j)=>`<button class="opt img" data-j="${j}"><span class="n">${j+1}</span><img src="${o.src}" alt="Antwort ${j+1}"></button>`).join('')}</div>`}
  else{h+=`<div class="card"><span class="tag">Frage ${R.i+1} von ${R.q.length}</span><img src="${s.src}" alt="Symbol"></div><div class="ans"><p class="hint">Kurzzeichen eingeben (Ü/Ö auch als UE/OE, Groß-/Kleinschreibung egal)</p><form class="typ" id="tf"><input id="ti" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Kurzzeichen"><button class="go">Prüfen</button></form><button class="go ghost" id="skip">Weiß ich nicht</button></div>`}
- h+=`<div class="foot"><div class="fb" id="fb"><span class="hint">${m==='kz'?'Enter = prüfen':'Tasten 1–4 oder klicken'}</span></div><button class="go" id="nx" hidden>Weiter →</button></div></div>`;
+ h+=`<div class="foot idle"><div class="fb" id="fb"><span class="hint">${m==='kz'?'Enter = prüfen':'Tasten 1–4 oder klicken'}</span></div><button class="go" id="nx" hidden>Weiter →</button></div></div>`;
  app.innerHTML=h;
  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.j));
- if(m==='kz'){const ti=$('#ti');ti.focus();$('#tf').onsubmit=e=>{e.preventDefault();if(!R.done)check(ti.value)};$('#skip').onclick=()=>{if(!R.done)check('')}}
+ {const t=app.getBoundingClientRect().top;if(t<0||(R.i>0&&matchMedia('(max-width:700px)').matches))scrollBy({top:t-6})}
+ if(m==='kz'){const ti=$('#ti');ti.focus({preventScroll:true});$('#tf').onsubmit=e=>{e.preventDefault();if(!R.done)check(ti.value)};$('#skip').onclick=()=>{if(!R.done)check('')}}
  $('#nx').onclick=()=>{R.i++;next()}}
 function grade(ok){const s=R.cur;R.done=true;if(ok){R.ok++;streak++;score+=10+Math.min(streak,10)*2;st.lv[s.n]=Math.min(lv(s)+1,5)}else{streak=0;st.lv[s.n]=Math.max(lv(s)-2,0);R.miss.push(s)}save();upd();
- const fb=$('#fb');fb.className='fb '+(ok?'ok':'bad');fb.innerHTML=`<b>${ok?'Richtig!':'Falsch.'}</b> <span class="k">${esc(s.k)}</span> — ${esc(s.t)} <span class="hint" style="display:inline">(Nr. ${esc(nr(s))})</span><div class="why">${esc(s.h)}</div>`;
- const nx=$('#nx');nx.hidden=false;nx.textContent=R.i+1>=R.q.length?'Ergebnis →':'Weiter →';nx.focus()}
-function answer(j){if(R.done)return;const ok=R.o[j]===R.cur;app.querySelectorAll('.opt').forEach((b,i)=>{if(R.o[i]===R.cur)b.classList.add('ok');else if(i===j)b.classList.add('bad')});grade(ok)}
+ const fb=$('#fb');fb.className='fb '+(ok?'ok':'bad');fb.innerHTML=`<div class="res"><span class="kz">${esc(s.k)}</span><div><b>${ok?'Richtig!':'Falsch.'}</b> ${esc(s.t)} <span class="hint" style="display:inline">(Nr. ${esc(nr(s))})</span></div></div><div class="why">${esc(s.h)}</div>`;
+ const cd=app.querySelector('.card');if(cd&&st.mode!=='sym')cd.insertAdjacentHTML('beforeend',`<span class="kzc">${esc(s.k)}</span>`);
+ app.querySelector('.foot').classList.remove('idle');
+ const nx=$('#nx');nx.hidden=false;nx.textContent=R.i+1>=R.q.length?'Ergebnis →':'Weiter →';nx.focus({preventScroll:true});const ft=app.querySelector('.foot').getBoundingClientRect();if(ft.bottom>innerHeight&&!matchMedia('(max-width:700px)').matches)scrollBy({top:ft.bottom-innerHeight+12})}
+function answer(j){if(R.done)return;const ok=R.o[j]===R.cur;app.querySelectorAll('.opt').forEach((b,i)=>{b.insertAdjacentHTML('beforeend',`<span class="okz">${esc(R.o[i].k)}</span>`);if(R.o[i]===R.cur)b.classList.add('ok');else if(i===j)b.classList.add('bad')});grade(ok)}
 const norm=v=>v.toUpperCase().replace(/\s/g,'').replace(/UE/g,'Ü').replace(/OE/g,'Ö');
 function check(v){const s=R.cur;const ok=!!v&&norm(v)===norm(s.k);$('#ti').disabled=true;grade(ok)}
 function end(){const n=R.q.length,p=Math.round(R.ok/n*100);
