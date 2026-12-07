@@ -1,23 +1,25 @@
 {
  "name": "VdS-Symbole Trainer",
- "short_name": "VdS Trainer",
+ "short_name": "VdS-Trainer",
  "description": "Symbole nach VdS 2135 lernen: Quiz, Kurzzeichen und Lernkarten mit Funktionsprinzip.",
  "lang": "de",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#0a0d18",
- "theme_color": "#0a0d18",
+ "background_color": "#0f1218",
+ "theme_color": "#0f1218",
  "icons": [
   {
    "src": "icon-192.png",
    "sizes": "192x192",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
   },
   {
    "src": "icon-512.png",
    "sizes": "512x512",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
   },
   {
    "src": "icon-maskable.png",
@@ -25,5 +27,6 @@
    "type": "image/png",
    "purpose": "maskable"
   }
- ]
+ ],
+ "orientation": "portrait"
 }
