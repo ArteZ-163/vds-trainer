@@ -86,6 +86,15 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-user-selec
 .opt.pic .n{position:absolute;left:8px;top:8px}
 .okz{flex:none;font:700 13px "Space Grotesk",sans-serif;padding:4px 8px;border-radius:7px;background:var(--sf2);color:var(--mut)}
 .opt.pic .okz{position:absolute;right:8px;top:8px}
+.opts.kgrid{grid-template-columns:1fr 1fr}
+.opt.kopt{flex-direction:column;justify-content:center;align-items:center;gap:6px;min-height:clamp(84px,12.5vh,116px);padding:12px 10px;text-align:center}
+.opt.kopt .n{position:absolute;left:8px;top:8px}
+.kt{font:700 clamp(25px,7.4vw,32px)/1 "Space Grotesk",sans-serif;letter-spacing:.02em;overflow-wrap:anywhere}
+.otn{font-size:12px;line-height:1.25;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;animation:pop .25s ease}
+.opt.ok .otn{color:var(--ink)}
+.qcard.kq{gap:4px;min-height:clamp(112px,17vh,150px)}
+.qcard.kq small{font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.qcard.kq p{font:700 clamp(46px,14vw,64px)/1 "Space Grotesk",sans-serif;letter-spacing:.02em}
 .opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--sf))}
 .opt.ok .okz,.opt.ok .n{background:var(--ok);color:#fff}
 .opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--sf))}
@@ -186,7 +195,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const S=D.map(([n,k,t,v,h,i,o])=>({n,k,t,v,h,i,o,src:IMG[n]}));
 const byN={};S.forEach(s=>{byN[s.n]=s});
 const VW={B:'Brandmeldeanlage',E:'Einbruch-/Überfallmeldeanlage',V:'Videoüberwachungsanlage',Z:'Zutrittskontrollanlage',G:'Gefahrenwarnanlage'};
-const MODES={name:{t:'Symbol erkennen',d:'Symbol sehen, Namen wählen',q:'Wie heißt dieses Symbol?'},sym:{t:'Symbol finden',d:'Namen lesen, Symbol wählen',q:'Welches Symbol passt?'},kz:{t:'Kurzzeichen',d:'Symbol sehen, Kürzel eintippen',q:'Wie lautet das Kurzzeichen?'}};
+const MODES={name:{t:'Symbol erkennen',d:'Symbol sehen, Namen wählen',q:'Wie heißt dieses Symbol?'},sym:{t:'Symbol finden',d:'Namen lesen, Symbol wählen',q:'Welches Symbol passt?'},kzw:{t:'Kürzel wählen',d:'Symbol sehen, Kurzzeichen wählen',q:'Wie lautet das Kurzzeichen?'},kzs:{t:'Symbol zum Kürzel',d:'Kurzzeichen lesen, Symbol wählen',q:'Welches Symbol passt?'},kz:{t:'Kürzel eintippen',d:'Symbol sehen, Kürzel selbst tippen',q:'Wie lautet das Kurzzeichen?'}};
 let st={};try{st=JSON.parse(localStorage.getItem('vdsT')||'{}')||{}}catch(e){}
 st.lv=st.lv||{};if(st.set!=='all')st.set='imp';st.pts=+st.pts||0;st.best=+st.best||0;
 if(st.theme!=='light'&&st.theme!=='dark'){let t=null;try{t=localStorage.getItem('vdsTheme')}catch(e){}st.theme=t==='light'?'light':'dark'}
@@ -203,6 +212,8 @@ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
 name:'<rect x="3" y="4" width="8" height="8" rx="1.5"/><path d="M14 6h7M14 10h5M3 16h18M3 20h12"/>',
 sym:'<path d="M3 5h8M3 9h5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
 kz:'<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 15h8"/>',
+kzw:'<rect x="2.5" y="2.5" width="10" height="10" rx="2"/><path d="M11.5 14.5h6.2l3.8 3.5-3.8 3.5h-6.2a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z"/>',
+kzs:'<path d="M3.5 2.5h6.2l3.8 3.5-3.8 3.5H3.5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z"/><rect x="11.5" y="11.5" width="10" height="10" rx="2"/>',
 lernen:'<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>',
 bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',flame:'<path d="M12 22c4 0 7-2.7 7-7 0-4-3-6.5-4-9.5-1.5 2-2 3.5-2 5-1-1-2-2.5-2-4.5C8 8 5 11 5 15c0 4.3 3 7 7 7z"/>',
 check:'<path d="M20 6 9 17l-5-5"/>'};
@@ -233,8 +244,12 @@ function home(){R=null;
 <div class="stats"><span>${ic('bolt')}<b>${st.pts}</b> Punkte</span><span>${ic('flame','fl')}<b>${st.best}</b> beste Serie</span></div></section>
 <div class="seg">${segBtns()}</div>
 <p class="hint center">${st.set==='imp'?'36 häufig verwendete EMA-Symbole':'Alle gültigen Symbole der VdS 2135'}</p>
-<h2 class="sec">Üben</h2>
-<nav class="modes">${['name','sym','kz'].map(m=>modeLink(m,MODES[m].t,MODES[m].d)).join('')}${modeLink('lernen','Lernkarten','Alle Symbole mit Erklärung')}</nav>
+<h2 class="sec">Namen lernen</h2>
+<nav class="modes">${['name','sym'].map(m=>modeLink(m,MODES[m].t,MODES[m].d)).join('')}</nav>
+<h2 class="sec">Kurzzeichen lernen</h2>
+<nav class="modes">${['kzw','kzs','kz'].map(m=>modeLink(m,MODES[m].t,MODES[m].d)).join('')}</nav>
+<h2 class="sec">Nachschlagen</h2>
+<nav class="modes">${modeLink('lernen','Lernkarten','Alle Symbole mit Erklärung')}</nav>
 ${PWA&&!standalone()?`<button class="install" id="inst">${ic('dl')}<span><b>Als App installieren</b><small>Auf den Startbildschirm, läuft auch offline</small></span></button>`:''}
 <p class="fnote">Dein Fortschritt bleibt nur auf diesem Gerät.<br>Quelle: Symbolliste VdS 2135${PWA?'':'<br>Installierbare Version: <a href="https://artez-163.github.io/vds-trainer/">artez-163.github.io/vds-trainer</a>'}</p></div>`;
  $('#thm').onclick=()=>{theme(st.theme==='light'?'dark':'light');home()};
@@ -249,10 +264,17 @@ function startQuiz(m){const p=active();const w=p.map(s=>({s,w:Math.random()*(1+l
 function opts(s){const p=active().filter(x=>x.n!==s.n&&x.t!==s.t&&x.k!==s.k);const fw=s.t.split(/[ ,(\/-]/)[0].toLowerCase();
  const near=shuf(p.filter(x=>x.t.toLowerCase().startsWith(fw)||Math.abs(parseInt(x.n,10)-parseInt(s.n,10))<=4)).slice(0,2);
  return shuf([s,...near,...shuf(p.filter(x=>!near.includes(x)))].slice(0,4))}
+function optsK(s){const K=s.k.toUpperCase(),seen=new Set([s.k]);
+ const p=shuf(active().filter(x=>x.n!==s.n)).filter(x=>!seen.has(x.k)&&seen.add(x.k));
+ const sc=x=>{const k=x.k.toUpperCase();let v=k[0]===K[0]?2:0;for(const c of new Set(k))if(K.includes(c))v++;return v-Math.abs(k.length-K.length)*.5};
+ const near=shuf(p.slice().sort((a,b)=>sc(b)-sc(a)).slice(0,5)).slice(0,2);
+ return shuf([s,...near,...p.filter(x=>!near.includes(x))].slice(0,4))}
 function nextQ(){if(R.i>=R.q.length)return endQ();scrollTo(0,0);
- const s=R.q[R.i],m=R.m;R.cur=s;R.done=false;R.o=m==='kz'?null:opts(s);let body;
+ const s=R.q[R.i],m=R.m;R.cur=s;R.done=false;R.o=m==='kz'?null:m==='kzw'||m==='kzs'?optsK(s):opts(s);let body;
  if(m==='name')body=`<div class="qcard"><img src="${s.src}" alt="Symbol"></div><div class="opts">${R.o.map((x,j)=>`<button class="opt" data-j="${j}"><span class="n">${j+1}</span><span class="ot">${esc(x.t)}</span></button>`).join('')}</div>`;
  else if(m==='sym')body=`<div class="qcard name"><p>${esc(s.t)}</p></div><div class="opts grid">${R.o.map((x,j)=>`<button class="opt pic" data-j="${j}" aria-label="Antwort ${j+1}"><span class="n">${j+1}</span><img src="${x.src}" alt=""></button>`).join('')}</div>`;
+ else if(m==='kzw')body=`<div class="qcard"><img src="${s.src}" alt="Symbol"></div><div class="opts kgrid">${R.o.map((x,j)=>`<button class="opt kopt" data-j="${j}"><span class="n">${j+1}</span><span class="kt">${esc(x.k)}</span></button>`).join('')}</div>`;
+ else if(m==='kzs')body=`<div class="qcard name kq"><small>Kurzzeichen</small><p>${esc(s.k)}</p></div><div class="opts grid">${R.o.map((x,j)=>`<button class="opt pic" data-j="${j}" aria-label="Antwort ${j+1}"><span class="n">${j+1}</span><img src="${x.src}" alt=""></button>`).join('')}</div>`;
  else body=`<div class="qcard"><img src="${s.src}" alt="Symbol"></div><form class="kzf" id="tf"><input id="ti" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Kürzel" aria-label="Kurzzeichen"><button class="btn pri">Prüfen</button></form><button class="btn ghost wide" id="skip" type="button">Weiß ich nicht</button><p class="hint center">Ü/Ö kannst du auch als UE/OE tippen. Groß/klein ist egal.</p>`;
  app.innerHTML=`<div class="scr quiz"><header class="qbar"><button class="ib" id="cls" aria-label="Runde beenden">${ic('x')}</button><div class="qprog"><i style="width:${R.i/R.q.length*100}%"></i></div><span class="qcount">${R.i+1}/${R.q.length}</span></header>
 <div class="qhead"><p class="qq">${MODES[m].q}</p><span class="chip${R.stk?' hot':''}" title="Serie">${ic('flame')}${R.stk}</span></div>${body}<div id="sp" style="flex:none"></div></div><div class="sheet" id="sh" aria-live="polite"></div>`;
@@ -261,7 +283,7 @@ function nextQ(){if(R.i>=R.q.length)return endQ();scrollTo(0,0);
  if(m==='kz'){const ti=$('#ti');$('#tf').onsubmit=e=>{e.preventDefault();if(!R.done&&ti.value.trim())check(ti.value)};$('#skip').onclick=()=>{if(!R.done)check('')};ti.focus({preventScroll:true})}
 }
 function answer(j){if(R.done)return;const ok=R.o[j]===R.cur;
- app.querySelectorAll('.opt').forEach((b,i)=>{const x=R.o[i];b.insertAdjacentHTML('beforeend',`<span class="okz">${esc(x.k)}</span>`);b.classList.add(x===R.cur?'ok':i===j?'bad':'dim');b.setAttribute('aria-disabled','true')});
+ app.querySelectorAll('.opt').forEach((b,i)=>{const x=R.o[i];b.insertAdjacentHTML('beforeend',R.m==='kzw'?`<span class="otn">${esc(x.t)}</span>`:`<span class="okz">${esc(x.k)}</span>`);b.classList.add(x===R.cur?'ok':i===j?'bad':'dim');b.setAttribute('aria-disabled','true')});
  grade(ok)}
 const norm=v=>v.toUpperCase().replace(/\s/g,'').replace(/UE/g,'Ü').replace(/OE/g,'Ö');
 function check(v){const ti=$('#ti'),k=R.cur.k;const ok=!!v.trim()&&[k,...k.split('/')].some(x=>norm(v)===norm(x));ti.readOnly=true;ti.classList.add(ok?'ok':'bad');ti.blur();grade(ok)}
@@ -269,7 +291,7 @@ function grade(ok){const s=R.cur;R.done=true;
  if(ok){R.ok++;R.stk++;const p=10+Math.min(R.stk,10)*2;R.pts+=p;st.pts+=p;st.lv[s.n]=Math.min(lv(s)+1,5);if(R.stk>st.best)st.best=R.stk}
  else{R.stk=0;st.lv[s.n]=Math.max(lv(s)-2,0);R.miss.push(s)}save();
  const ch=app.querySelector('.qhead .chip');ch.className='chip'+(R.stk?' hot':'');ch.innerHTML=ic('flame')+R.stk;
- if(R.m!=='sym')app.querySelector('.qcard').insertAdjacentHTML('beforeend',`<span class="kzc">${esc(s.k)}</span>`);
+ if(R.m!=='sym'&&R.m!=='kzs')app.querySelector('.qcard').insertAdjacentHTML('beforeend',`<span class="kzc">${esc(s.k)}</span>`);
  const last=R.i+1>=R.q.length,sh=$('#sh');sh.className='sheet '+(ok?'ok':'bad');
  sh.innerHTML=`<div class="sh-top"><span class="kzb">${esc(s.k)}</span><div><p class="verdict">${ic(ok?'check':'x')}${ok?'Richtig!':'Leider falsch'}</p><p class="sname">${esc(s.t)} <small>· Nr. ${esc(nr(s))}</small></p></div></div><p class="why">${esc(s.h)}</p><button class="btn pri wide" id="nx">${last?'Ergebnis anzeigen':'Weiter'}</button>`;
  $('#sp').style.height=sh.offsetHeight+'px';
