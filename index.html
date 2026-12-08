@@ -117,6 +117,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-user-selec
 .ring.lg{width:136px;height:136px;margin:0 auto;--w:12px}
 .ring.lg>span{width:112px;height:112px;font-size:38px;display:flex;align-items:baseline;justify-content:center;padding-top:34px}
 .ring.lg small{font-size:18px;color:var(--mut)}
+.ring.full{background:var(--ok)}
 .rh h2{font:700 26px/1.2 "Space Grotesk",sans-serif;margin:16px 0 4px}
 .mrow{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;margin-bottom:8px;border:1px solid var(--line);border-radius:16px;background:var(--sf);text-align:left;font-size:14px;line-height:1.3}
 .mimg{width:54px;height:54px;flex:none;position:relative;border-radius:12px;background:var(--sf2)}
@@ -277,7 +278,7 @@ function grade(ok){const s=R.cur;R.done=true;
 }
 function endQ(){const n=R.q.length,p=n?Math.round(R.ok/n*100):0;scrollTo(0,0);
  app.innerHTML=`<div class="scr"><header class="qbar"><button class="ib" id="cls" aria-label="Zur Übersicht">${ic('x')}</button><span class="qtitle">Runde geschafft</span></header>
-<div class="rh"><div class="ring lg" style="--p:${p}"><span>${R.ok}<small>/${n}</small></span></div><h2>${p>=90?'Super, fast fehlerfrei!':p>=60?'Gut gemacht!':'Dranbleiben!'}</h2><p class="hint">+${R.pts} Punkte · ${R.miss.length?'Deine Fehler kommen in den nächsten Runden öfter dran.':'Keine Fehler in dieser Runde.'}</p></div>
+<div class="rh"><div class="ring lg${n&&R.ok===n?' full':''}" style="--p:${p}"><span>${R.ok}<small>/${n}</small></span></div><h2>${n&&R.ok===n?'Perfekt, alles richtig!':p>=90?'Super, fast fehlerfrei!':p>=60?'Gut gemacht!':'Dranbleiben!'}</h2><p class="hint">+${R.pts} Punkte · ${R.miss.length?'Deine Fehler kommen in den nächsten Runden öfter dran.':'Keine Fehler in dieser Runde.'}</p></div>
 <div class="acts2"><button class="btn pri wide" id="again">Neue Runde</button><button class="btn ghost wide" id="hm">Zur Übersicht</button></div>
 ${R.miss.length?`<h2 class="sec">Nochmal ansehen (${R.miss.length})</h2>${R.miss.map(s=>`<button class="mrow" data-n="${s.n}"><span class="mimg"><img src="${s.src}" alt=""></span><span class="mtx"><b>${esc(s.k)}</b>${esc(s.t)}</span>${ic('next','chev')}</button>`).join('')}`:''}</div>`;
  $('#cls').onclick=$('#hm').onclick=back;const m=R.m;$('#again').onclick=()=>startQuiz(m);
