@@ -133,6 +133,15 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-user-selec
 .mimg img{position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);object-fit:contain;filter:var(--sym)}
 .mtx{flex:1;display:grid}.mtx b{font:700 16px "Space Grotesk",sans-serif}
 .acts2{display:grid;gap:10px;margin-top:20px}
+.ring.lg.w3>span{font-size:30px;padding-top:38px}
+.tsplit{display:flex;justify-content:center;gap:10px;margin-top:14px}
+.tsplit span{display:grid;gap:2px;min-width:118px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--sf);font-size:13px;color:var(--mut)}
+.tsplit b{font:700 20px "Space Grotesk",sans-serif;color:var(--ink)}
+.hint.tkey{font-size:11.5px;margin-top:12px;opacity:.85}
+.tpill{font:700 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--hot);margin-right:6px}
+button.mode{width:100%;text-align:left}
+.mode em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ok);margin-left:6px;vertical-align:2px}
+.tpick{margin-top:14px}
 /* Lernkarten */
 .lbar{display:flex;align-items:center;gap:6px;margin:0 -8px 4px}
 .lbar h1{flex:1;margin:0;font:700 21px "Space Grotesk",sans-serif}
@@ -196,6 +205,8 @@ const S=D.map(([n,k,t,v,h,i,o])=>({n,k,t,v,h,i,o,src:IMG[n]}));
 const byN={};S.forEach(s=>{byN[s.n]=s});
 const VW={B:'Brandmeldeanlage',E:'Einbruch-/Überfallmeldeanlage',V:'Videoüberwachungsanlage',Z:'Zutrittskontrollanlage',G:'Gefahrenwarnanlage'};
 const MODES={name:{t:'Symbol erkennen',d:'Symbol sehen, Namen wählen',q:'Wie heißt dieses Symbol?'},sym:{t:'Symbol finden',d:'Namen lesen, Symbol wählen',q:'Welches Symbol passt?'},kzw:{t:'Kürzel wählen',d:'Symbol sehen, Kurzzeichen wählen',q:'Wie lautet das Kurzzeichen?'},kzs:{t:'Symbol zum Kürzel',d:'Kurzzeichen lesen, Symbol wählen',q:'Welches Symbol passt?'},kz:{t:'Kürzel eintippen',d:'Symbol sehen, Kürzel selbst tippen',q:'Wie lautet das Kurzzeichen?'}};
+const TESTS={mix:{t:'Gemischt',d:'Namen und Kürzel, zufällig gemischt'},name:{t:'Symbol → Name',d:'Symbol sehen, Namen wählen'},sym:{t:'Name → Symbol',d:'Namen lesen, Symbol wählen'},kzw:{t:'Symbol → Kürzel',d:'Symbol sehen, Kurzzeichen wählen'},kzs:{t:'Kürzel → Symbol',d:'Kurzzeichen lesen, Symbol wählen'},kz:{t:'Kürzel eintippen',d:'Symbol sehen, Kürzel selbst tippen'}};
+const note=p=>p>=92?[1,'sehr gut']:p>=81?[2,'gut']:p>=67?[3,'befriedigend']:p>=50?[4,'ausreichend']:p>=30?[5,'mangelhaft']:[6,'ungenügend'];
 let st={};try{st=JSON.parse(localStorage.getItem('vdsT')||'{}')||{}}catch(e){}
 st.lv=st.lv||{};if(st.set!=='all')st.set='imp';st.pts=+st.pts||0;st.best=+st.best||0;
 if(st.theme!=='light'&&st.theme!=='dark'){let t=null;try{t=localStorage.getItem('vdsTheme')}catch(e){}st.theme=t==='light'?'light':'dark'}
@@ -214,6 +225,8 @@ sym:'<path d="M3 5h8M3 9h5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><
 kz:'<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 15h8"/>',
 kzw:'<rect x="2.5" y="2.5" width="10" height="10" rx="2"/><path d="M11.5 14.5h6.2l3.8 3.5-3.8 3.5h-6.2a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z"/>',
 kzs:'<path d="M3.5 2.5h6.2l3.8 3.5-3.8 3.5H3.5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z"/><rect x="11.5" y="11.5" width="10" height="10" rx="2"/>',
+test:'<path d="M9 4H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="m9 13.5 2 2 4-4.5"/>',
+mix:'<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
 lernen:'<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>',
 bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',flame:'<path d="M12 22c4 0 7-2.7 7-7 0-4-3-6.5-4-9.5-1.5 2-2 3.5-2 5-1-1-2-2.5-2-4.5C8 8 5 11 5 15c0 4.3 3 7 7 7z"/>',
 check:'<path d="M20 6 9 17l-5-5"/>'};
@@ -227,12 +240,12 @@ theme(st.theme);
 /* Navigation über #hash: Zurück-Taste am Handy führt zur Startseite */
 let R=null,fromHome=false;
 function back(){if(fromHome){fromHome=false;history.back()}else location.hash=''}
-function route(){const h=location.hash.slice(1),d=$('#bs');if(d.open)d.close();scrollTo(0,0);if(MODES[h])startQuiz(h);else if(h==='lernen')lex();else home()}
+function route(){const h=location.hash.slice(1),d=$('#bs');if(d.open)d.close();scrollTo(0,0);if(MODES[h])startQuiz(h);else if(h.startsWith('test-')&&TESTS[h.slice(5)])startTest(h.slice(5));else if(h==='lernen')lex();else home()}
 addEventListener('hashchange',route);
 
 const segBtns=()=>`<button data-s="imp" class="${st.set==='imp'?'on':''}">Wichtige<small>${S.filter(s=>s.i).length}</small></button><button data-s="all" class="${st.set==='all'?'on':''}">Alle<small>${S.filter(s=>!s.o).length}</small></button>`;
 const bindSeg=re=>app.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{st.set=b.dataset.s;save();re()});
-const modeLink=(h,t,d)=>`<a class="mode" href="#${h}"><span class="mi">${ic(h)}</span><span class="mt"><b>${t}</b><small>${d}</small></span>${ic('next','chev')}</a>`;
+const modeLink=(h,t,d,k=h)=>`<a class="mode" href="#${h}"><span class="mi">${ic(k)}</span><span class="mt"><b>${t}</b><small>${d}</small></span>${ic('next','chev')}</a>`;
 
 function home(){R=null;
  const a=active(),L=a.filter(s=>lv(s)>=3).length,p=a.length?Math.round(L/a.length*100):0;
@@ -244,6 +257,8 @@ function home(){R=null;
 <div class="stats"><span>${ic('bolt')}<b>${st.pts}</b> Punkte</span><span>${ic('flame','fl')}<b>${st.best}</b> beste Serie</span></div></section>
 <div class="seg">${segBtns()}</div>
 <p class="hint center">${st.set==='imp'?'36 häufig verwendete EMA-Symbole':'Alle gültigen Symbole der VdS 2135'}</p>
+<h2 class="sec">Prüfen</h2>
+<nav class="modes"><button class="mode" id="tst"><span class="mi">${ic('test')}</span><span class="mt"><b>Test: alle ${a.length} Symbole</b><small>Jedes Symbol genau einmal, mit Note</small></span>${ic('next','chev')}</button></nav>
 <h2 class="sec">Namen lernen</h2>
 <nav class="modes">${['name','sym'].map(m=>modeLink(m,MODES[m].t,MODES[m].d)).join('')}</nav>
 <h2 class="sec">Kurzzeichen lernen</h2>
@@ -256,11 +271,21 @@ ${PWA&&!standalone()?`<button class="install" id="inst">${ic('dl')}<span><b>Als 
  bindSeg(home);
  app.querySelectorAll('.mode').forEach(a=>a.onclick=()=>{fromHome=true});
  const ib=$('#inst');if(ib)ib.onclick=install;
+ $('#tst').onclick=testPick;
 }
+function testPick(){const n=active().length;
+ openBS(`<h2 class="bst">Test: alle ${n} Symbole</h2><p class="hint">Jedes Symbol kommt genau einmal dran, in zufälliger Reihenfolge. Am Ende siehst du Note, Zeit und alle Fehler.</p>
+<nav class="modes tpick">${Object.entries(TESTS).map(([k,v])=>modeLink('test-'+k,v.t+(k==='mix'?' <em>empfohlen</em>':''),v.d,k)).join('')}</nav>`);
+ $('#bsc').querySelectorAll('.mode').forEach(a=>a.onclick=()=>{fromHome=true})}
 
 /* Quiz */
+function run(m,q,ty,test,prac){R={m,q,ty,test,prac,i:0,ok:0,miss:[],mty:[],pts:0,stk:0,t0:Date.now(),tn:{},tk:{}};nextQ()}
 function startQuiz(m){const p=active();const w=p.map(s=>({s,w:Math.random()*(1+lv(s)*1.6)})).sort((a,b)=>a.w-b.w);
- R={m,q:w.slice(0,Math.min(15,p.length)).map(x=>x.s),i:0,ok:0,miss:[],pts:0,stk:0};nextQ()}
+ run(m,w.slice(0,Math.min(15,p.length)).map(x=>x.s),null,false,false)}
+/* Test: jedes Symbol genau einmal; gemischt = Fragetypen gleich verteilt */
+function startTest(m){const q=shuf(active().slice()),T=['name','sym','kzw','kzs'];
+ run(m,q,m==='mix'?shuf(q.map((_,i)=>T[i%4])):null,true,false)}
+function practice(){const z=shuf(R.miss.map((s,i)=>[s,R.mty[i]]));run(R.m,z.map(x=>x[0]),z.map(x=>x[1]),false,true)}
 function opts(s){const p=active().filter(x=>x.n!==s.n&&x.t!==s.t&&x.k!==s.k);const fw=s.t.split(/[ ,(\/-]/)[0].toLowerCase();
  const near=shuf(p.filter(x=>x.t.toLowerCase().startsWith(fw)||Math.abs(parseInt(x.n,10)-parseInt(s.n,10))<=4)).slice(0,2);
  return shuf([s,...near,...shuf(p.filter(x=>!near.includes(x)))].slice(0,4))}
@@ -270,42 +295,51 @@ function optsK(s){const K=s.k.toUpperCase(),seen=new Set([s.k]);
  const near=shuf(p.slice().sort((a,b)=>sc(b)-sc(a)).slice(0,5)).slice(0,2);
  return shuf([s,...near,...p.filter(x=>!near.includes(x))].slice(0,4))}
 function nextQ(){if(R.i>=R.q.length)return endQ();scrollTo(0,0);
- const s=R.q[R.i],m=R.m;R.cur=s;R.done=false;R.o=m==='kz'?null:m==='kzw'||m==='kzs'?optsK(s):opts(s);let body;
+ const s=R.q[R.i],m=R.ty?R.ty[R.i]:R.m;R.cm=m;R.cur=s;R.done=false;R.o=m==='kz'?null:m==='kzw'||m==='kzs'?optsK(s):opts(s);let body;
  if(m==='name')body=`<div class="qcard"><img src="${s.src}" alt="Symbol"></div><div class="opts">${R.o.map((x,j)=>`<button class="opt" data-j="${j}"><span class="n">${j+1}</span><span class="ot">${esc(x.t)}</span></button>`).join('')}</div>`;
  else if(m==='sym')body=`<div class="qcard name"><p>${esc(s.t)}</p></div><div class="opts grid">${R.o.map((x,j)=>`<button class="opt pic" data-j="${j}" aria-label="Antwort ${j+1}"><span class="n">${j+1}</span><img src="${x.src}" alt=""></button>`).join('')}</div>`;
  else if(m==='kzw')body=`<div class="qcard"><img src="${s.src}" alt="Symbol"></div><div class="opts kgrid">${R.o.map((x,j)=>`<button class="opt kopt" data-j="${j}"><span class="n">${j+1}</span><span class="kt">${esc(x.k)}</span></button>`).join('')}</div>`;
  else if(m==='kzs')body=`<div class="qcard name kq"><small>Kurzzeichen</small><p>${esc(s.k)}</p></div><div class="opts grid">${R.o.map((x,j)=>`<button class="opt pic" data-j="${j}" aria-label="Antwort ${j+1}"><span class="n">${j+1}</span><img src="${x.src}" alt=""></button>`).join('')}</div>`;
  else body=`<div class="qcard"><img src="${s.src}" alt="Symbol"></div><form class="kzf" id="tf"><input id="ti" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Kürzel" aria-label="Kurzzeichen"><button class="btn pri">Prüfen</button></form><button class="btn ghost wide" id="skip" type="button">Weiß ich nicht</button><p class="hint center">Ü/Ö kannst du auch als UE/OE tippen. Groß/klein ist egal.</p>`;
- app.innerHTML=`<div class="scr quiz"><header class="qbar"><button class="ib" id="cls" aria-label="Runde beenden">${ic('x')}</button><div class="qprog"><i style="width:${R.i/R.q.length*100}%"></i></div><span class="qcount">${R.i+1}/${R.q.length}</span></header>
+ app.innerHTML=`<div class="scr quiz"><header class="qbar"><button class="ib" id="cls" aria-label="Runde beenden">${ic('x')}</button><div class="qprog"><i style="width:${R.i/R.q.length*100}%"></i></div><span class="qcount">${R.test?'<b class="tpill">Test</b>':''}${R.i+1}/${R.q.length}</span></header>
 <div class="qhead"><p class="qq">${MODES[m].q}</p><span class="chip${R.stk?' hot':''}" title="Serie">${ic('flame')}${R.stk}</span></div>${body}<div id="sp" style="flex:none"></div></div><div class="sheet" id="sh" aria-live="polite"></div>`;
  $('#cls').onclick=back;
  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.j));
  if(m==='kz'){const ti=$('#ti');$('#tf').onsubmit=e=>{e.preventDefault();if(!R.done&&ti.value.trim())check(ti.value)};$('#skip').onclick=()=>{if(!R.done)check('')};ti.focus({preventScroll:true})}
 }
 function answer(j){if(R.done)return;const ok=R.o[j]===R.cur;
- app.querySelectorAll('.opt').forEach((b,i)=>{const x=R.o[i];b.insertAdjacentHTML('beforeend',R.m==='kzw'?`<span class="otn">${esc(x.t)}</span>`:`<span class="okz">${esc(x.k)}</span>`);b.classList.add(x===R.cur?'ok':i===j?'bad':'dim');b.setAttribute('aria-disabled','true')});
+ app.querySelectorAll('.opt').forEach((b,i)=>{const x=R.o[i];b.insertAdjacentHTML('beforeend',R.cm==='kzw'?`<span class="otn">${esc(x.t)}</span>`:`<span class="okz">${esc(x.k)}</span>`);b.classList.add(x===R.cur?'ok':i===j?'bad':'dim');b.setAttribute('aria-disabled','true')});
  grade(ok)}
 const norm=v=>v.toUpperCase().replace(/\s/g,'').replace(/UE/g,'Ü').replace(/OE/g,'Ö');
 function check(v){const ti=$('#ti'),k=R.cur.k;const ok=!!v.trim()&&[k,...k.split('/')].some(x=>norm(v)===norm(x));ti.readOnly=true;ti.classList.add(ok?'ok':'bad');ti.blur();grade(ok)}
 function grade(ok){const s=R.cur;R.done=true;
  if(ok){R.ok++;R.stk++;const p=10+Math.min(R.stk,10)*2;R.pts+=p;st.pts+=p;st.lv[s.n]=Math.min(lv(s)+1,5);if(R.stk>st.best)st.best=R.stk}
- else{R.stk=0;st.lv[s.n]=Math.max(lv(s)-2,0);R.miss.push(s)}save();
+ else{R.stk=0;st.lv[s.n]=Math.max(lv(s)-2,0);R.miss.push(s);R.mty.push(R.cm)}save();
+ R.tn[R.cm]=(R.tn[R.cm]||0)+1;if(ok)R.tk[R.cm]=(R.tk[R.cm]||0)+1;
  const ch=app.querySelector('.qhead .chip');ch.className='chip'+(R.stk?' hot':'');ch.innerHTML=ic('flame')+R.stk;
- if(R.m!=='sym'&&R.m!=='kzs')app.querySelector('.qcard').insertAdjacentHTML('beforeend',`<span class="kzc">${esc(s.k)}</span>`);
+ if(R.cm!=='sym'&&R.cm!=='kzs')app.querySelector('.qcard').insertAdjacentHTML('beforeend',`<span class="kzc">${esc(s.k)}</span>`);
  const last=R.i+1>=R.q.length,sh=$('#sh');sh.className='sheet '+(ok?'ok':'bad');
- sh.innerHTML=`<div class="sh-top"><span class="kzb">${esc(s.k)}</span><div><p class="verdict">${ic(ok?'check':'x')}${ok?'Richtig!':'Leider falsch'}</p><p class="sname">${esc(s.t)} <small>· Nr. ${esc(nr(s))}</small></p></div></div><p class="why">${esc(s.h)}</p><button class="btn pri wide" id="nx">${last?'Ergebnis anzeigen':'Weiter'}</button>`;
+ sh.innerHTML=`<div class="sh-top"><span class="kzb">${esc(s.k)}</span><div><p class="verdict">${ic(ok?'check':'x')}${ok?'Richtig!':'Leider falsch'}</p><p class="sname">${esc(s.t)} <small>· Nr. ${esc(nr(s))}</small></p></div></div>${R.test&&ok?'':`<p class="why">${esc(s.h)}</p>`}<button class="btn pri wide" id="nx">${last?'Ergebnis anzeigen':'Weiter'}</button>`;
  $('#sp').style.height=sh.offsetHeight+'px';
  requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add('show')));
  const nx=$('#nx');nx.onclick=()=>{R.i++;nextQ()};nx.focus({preventScroll:true});
 }
-function endQ(){const n=R.q.length,p=n?Math.round(R.ok/n*100):0;scrollTo(0,0);
- app.innerHTML=`<div class="scr"><header class="qbar"><button class="ib" id="cls" aria-label="Zur Übersicht">${ic('x')}</button><span class="qtitle">Runde geschafft</span></header>
-<div class="rh"><div class="ring lg${n&&R.ok===n?' full':''}" style="--p:${p}"><span>${R.ok}<small>/${n}</small></span></div><h2>${n&&R.ok===n?'Perfekt, alles richtig!':p>=90?'Super, fast fehlerfrei!':p>=60?'Gut gemacht!':'Dranbleiben!'}</h2><p class="hint">+${R.pts} Punkte · ${R.miss.length?'Deine Fehler kommen in den nächsten Runden öfter dran.':'Keine Fehler in dieser Runde.'}</p></div>
-<div class="acts2"><button class="btn pri wide" id="again">Neue Runde</button><button class="btn ghost wide" id="hm">Zur Übersicht</button></div>
-${R.miss.length?`<h2 class="sec">Nochmal ansehen (${R.miss.length})</h2>${R.miss.map(s=>`<button class="mrow" data-n="${s.n}"><span class="mimg"><img src="${s.src}" alt=""></span><span class="mtx"><b>${esc(s.k)}</b>${esc(s.t)}</span>${ic('next','chev')}</button>`).join('')}`:''}</div>`;
- $('#cls').onclick=$('#hm').onclick=back;const m=R.m;$('#again').onclick=()=>startQuiz(m);
+function endQ(){const n=R.q.length,p=n?Math.round(R.ok/n*100):0,all=n&&R.ok===n,T=R.test||R.prac,k=R.miss.length;scrollTo(0,0);
+ let head,info;
+ if(R.test){const [g,gt]=note(n?R.ok/n*100:0),sec=Math.round((Date.now()-R.t0)/1000);
+  const grp=a=>{let o=0,t=0;a.forEach(x=>{o+=R.tk[x]||0;t+=R.tn[x]||0});return `<span><b>${o}/${t}</b>${a.includes('name')?'Namen':'Kurzzeichen'}</span>`};
+  head=all?'Perfekt, alles richtig!':`Note ${g} (${gt})`;
+  info=`<p class="hint">${all?`Note ${g} (${gt}) · `:''}${n?Math.floor(R.ok/n*100):0} % richtig · Zeit ${sec/60|0}:${String(sec%60).padStart(2,'0')} · +${R.pts} Punkte</p>${R.m==='mix'?`<div class="tsplit">${grp(['name','sym'])}${grp(['kzw','kzs'])}</div>`:''}<p class="hint tkey">Notenschlüssel (IHK): ab 92 % Note 1 · ab 81 % Note 2 · ab 67 % Note 3 · ab 50 % Note 4 · ab 30 % Note 5</p>`;
+ }else{head=all?'Perfekt, alles richtig!':p>=90?'Super, fast fehlerfrei!':p>=60?'Gut gemacht!':'Dranbleiben!';
+  info=`<p class="hint">+${R.pts} Punkte · ${k?(R.prac?'Übe sie gleich noch einmal.':'Deine Fehler kommen in den nächsten Runden öfter dran.'):'Keine Fehler in dieser Runde.'}</p>`}
+ app.innerHTML=`<div class="scr"><header class="qbar"><button class="ib" id="cls" aria-label="Zur Übersicht">${ic('x')}</button><span class="qtitle">${R.test?'Test beendet':'Runde geschafft'}</span></header>
+<div class="rh"><div class="ring lg${all?' full':''}${n>99?' w3':''}" style="--p:${p}"><span>${R.ok}<small>/${n}</small></span></div><h2>${head}</h2>${info}</div>
+<div class="acts2">${T&&k?`<button class="btn pri wide" id="fx">Fehler üben (${k})</button>`:''}<button class="btn ${T&&k?'ghost':'pri'} wide" id="again">${T?'Test wiederholen':'Neue Runde'}</button><button class="btn ghost wide" id="hm">Zur Übersicht</button></div>
+${k?`<h2 class="sec">Nochmal ansehen (${k})</h2>${R.miss.map(s=>`<button class="mrow" data-n="${s.n}"><span class="mimg"><img src="${s.src}" alt=""></span><span class="mtx"><b>${esc(s.k)}</b>${esc(s.t)}</span>${ic('next','chev')}</button>`).join('')}`:''}</div>`;
+ $('#cls').onclick=$('#hm').onclick=back;const m=R.m;$('#again').onclick=()=>T?startTest(m):startQuiz(m);
+ const fx=$('#fx');if(fx)fx.onclick=practice;
  app.querySelectorAll('.mrow').forEach(b=>b.onclick=()=>info(byN[b.dataset.n]));
- $('#again').focus({preventScroll:true});
+ (fx||$('#again')).focus({preventScroll:true});
 }
 
 /* Lernkarten */
