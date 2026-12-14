@@ -43,10 +43,14 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-user-selec
 .stats{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
 .stats span{display:flex;align-items:center;gap:6px}.stats b{color:var(--ink);font:700 16px "Space Grotesk",sans-serif}
 .stats .ic{width:18px;height:18px;color:var(--pri)}.stats .fl{color:var(--hot)}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--sf);border:1px solid var(--line);border-radius:14px;margin-top:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px;background:var(--sf);border:1px solid var(--line);border-radius:14px;margin-top:16px}
 .seg button{border:0;background:transparent;border-radius:10px;min-height:44px;font-weight:600;color:var(--mut)}
 .seg button small{font:600 13px "Space Grotesk",sans-serif;opacity:.8;margin-left:6px}
 .seg button.on{background:var(--prb);color:#fff}
+.lenrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px;font-size:14px;color:var(--mut);font-weight:600}
+.lens{display:flex;gap:4px;padding:3px;background:var(--sf);border:1px solid var(--line);border-radius:12px}
+.lens button{border:0;background:transparent;border-radius:9px;min-width:40px;min-height:36px;font:600 14px "Space Grotesk",sans-serif;color:var(--mut)}
+.lens button.on{background:var(--prb);color:#fff}
 .hint{font-size:13px;color:var(--mut);margin:8px 0 0}.center{text-align:center}
 .sec{font:600 15px Inter,sans-serif;color:var(--mut);margin:26px 0 10px}
 .modes{display:grid;gap:10px}
@@ -208,11 +212,15 @@ const MODES={name:{t:'Symbol erkennen',d:'Symbol sehen, Namen wählen',q:'Wie he
 const TESTS={mix:{t:'Gemischt',d:'Namen und Kürzel, zufällig gemischt'},name:{t:'Symbol → Name',d:'Symbol sehen, Namen wählen'},sym:{t:'Name → Symbol',d:'Namen lesen, Symbol wählen'},kzw:{t:'Symbol → Kürzel',d:'Symbol sehen, Kurzzeichen wählen'},kzs:{t:'Kürzel → Symbol',d:'Kurzzeichen lesen, Symbol wählen'},kz:{t:'Kürzel eintippen',d:'Symbol sehen, Kürzel selbst tippen'}};
 const note=p=>p>=92?[1,'sehr gut']:p>=81?[2,'gut']:p>=67?[3,'befriedigend']:p>=50?[4,'ausreichend']:p>=30?[5,'mangelhaft']:[6,'ungenügend'];
 let st={};try{st=JSON.parse(localStorage.getItem('vdsT')||'{}')||{}}catch(e){}
-st.lv=st.lv||{};if(st.set!=='all')st.set='imp';st.pts=+st.pts||0;st.best=+st.best||0;
+st.lv=st.lv||{};if(!['all','bma'].includes(st.set))st.set='imp';if(![5,10,15,20,30].includes(st.len))st.len=15;st.pts=+st.pts||0;st.best=+st.best||0;
 if(st.theme!=='light'&&st.theme!=='dark'){let t=null;try{t=localStorage.getItem('vdsTheme')}catch(e){}st.theme=t==='light'?'light':'dark'}
 const save=()=>{try{localStorage.setItem('vdsT',JSON.stringify(st))}catch(e){}};
 const nr=s=>s.n.replace(/^0+/,''),lv=s=>st.lv[s.n]||0;
-const active=()=>S.filter(s=>!s.o&&(st.set==='all'||s.i));
+/* BMA-Auswahl aus LF09b "BMA Ausgewählte Symbole (VdS 2135)" */
+const BMA=new Set(['044','050','052','075','071','063','067','069','060','054','055','053','051','042','047','041','045','090']);
+const inSet=(s,k=st.set)=>k==='all'||(k==='bma'?BMA.has(s.n):s.i);
+const SETS={imp:{l:'EMA',h:'36 wichtige EMA-Symbole'},bma:{l:'BMA',h:'18 wichtige BMA-Symbole (LF09b)'},all:{l:'Alle',h:'Alle gültigen Symbole der VdS 2135'}};
+const active=()=>S.filter(s=>!s.o&&inSet(s));
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const I={x:'<path d="M18 6 6 18M6 6l12 12"/>',back:'<path d="m15 18-6-6 6-6"/>',next:'<path d="m9 18 6-6-6-6"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -243,7 +251,7 @@ function back(){if(fromHome){fromHome=false;history.back()}else location.hash=''
 function route(){const h=location.hash.slice(1),d=$('#bs');if(d.open)d.close();scrollTo(0,0);if(MODES[h])startQuiz(h);else if(h.startsWith('test-')&&TESTS[h.slice(5)])startTest(h.slice(5));else if(h==='lernen')lex();else home()}
 addEventListener('hashchange',route);
 
-const segBtns=()=>`<button data-s="imp" class="${st.set==='imp'?'on':''}">Wichtige<small>${S.filter(s=>s.i).length}</small></button><button data-s="all" class="${st.set==='all'?'on':''}">Alle<small>${S.filter(s=>!s.o).length}</small></button>`;
+const segBtns=()=>Object.entries(SETS).map(([k,v])=>`<button data-s="${k}" class="${st.set===k?'on':''}">${v.l}<small>${S.filter(s=>!s.o&&inSet(s,k)).length}</small></button>`).join('');
 const bindSeg=re=>app.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{st.set=b.dataset.s;save();re()});
 const modeLink=(h,t,d,k=h)=>`<a class="mode" href="#${h}"><span class="mi">${ic(k)}</span><span class="mt"><b>${t}</b><small>${d}</small></span>${ic('next','chev')}</a>`;
 
@@ -256,9 +264,10 @@ function home(){R=null;
 <p class="note">Ein Symbol gilt als gelernt, wenn du es 3-mal richtig beantwortet hast. Ein Fehler zählt 2 zurück.</p>
 <div class="stats"><span>${ic('bolt')}<b>${st.pts}</b> Punkte</span><span>${ic('flame','fl')}<b>${st.best}</b> beste Serie</span></div></section>
 <div class="seg">${segBtns()}</div>
-<p class="hint center">${st.set==='imp'?'36 häufig verwendete EMA-Symbole':'Alle gültigen Symbole der VdS 2135'}</p>
+<p class="hint center">${SETS[st.set].h}</p>
 <h2 class="sec">Prüfen</h2>
 <nav class="modes"><button class="mode" id="tst"><span class="mi">${ic('test')}</span><span class="mt"><b>Test: alle ${a.length} Symbole</b><small>Jedes Symbol genau einmal, mit Note</small></span>${ic('next','chev')}</button></nav>
+<div class="lenrow"><span>Fragen pro Runde</span><div class="lens">${[5,10,15,20,30].map(n=>`<button data-l="${n}" class="${st.len===n?'on':''}">${n}</button>`).join('')}</div></div>
 <h2 class="sec">Namen lernen</h2>
 <nav class="modes">${['name','sym'].map(m=>modeLink(m,MODES[m].t,MODES[m].d)).join('')}</nav>
 <h2 class="sec">Kurzzeichen lernen</h2>
@@ -272,6 +281,7 @@ ${PWA&&!standalone()?`<button class="install" id="inst">${ic('dl')}<span><b>Als 
  app.querySelectorAll('.mode').forEach(a=>a.onclick=()=>{fromHome=true});
  const ib=$('#inst');if(ib)ib.onclick=install;
  $('#tst').onclick=testPick;
+ app.querySelectorAll('.lens button').forEach(b=>b.onclick=()=>{st.len=+b.dataset.l;save();app.querySelectorAll('.lens button').forEach(x=>x.classList.toggle('on',x===b))});
 }
 function testPick(){const n=active().length;
  openBS(`<h2 class="bst">Test: alle ${n} Symbole</h2><p class="hint">Jedes Symbol kommt genau einmal dran, in zufälliger Reihenfolge. Am Ende siehst du Note, Zeit und alle Fehler.</p>
@@ -281,7 +291,7 @@ function testPick(){const n=active().length;
 /* Quiz */
 function run(m,q,ty,test,prac){R={m,q,ty,test,prac,i:0,ok:0,miss:[],mty:[],pts:0,stk:0,t0:Date.now(),tn:{},tk:{}};nextQ()}
 function startQuiz(m){const p=active();const w=p.map(s=>({s,w:Math.random()*(1+lv(s)*1.6)})).sort((a,b)=>a.w-b.w);
- run(m,w.slice(0,Math.min(15,p.length)).map(x=>x.s),null,false,false)}
+ run(m,w.slice(0,Math.min(st.len,p.length)).map(x=>x.s),null,false,false)}
 /* Test: jedes Symbol genau einmal; gemischt = Fragetypen gleich verteilt */
 function startTest(m){const q=shuf(active().slice()),T=['name','sym','kzw','kzs'];
  run(m,q,m==='mix'?shuf(q.map((_,i)=>T[i%4])):null,true,false)}
@@ -352,7 +362,7 @@ function lex(){R=null;
 <p class="hint" id="cnt"></p><div class="grid" id="g"></div>
 <p class="fnote">${Object.entries(VW).map(([k,v])=>`<b>${k}</b> ${v}`).join(' · ')}<br>Durchgestrichen = ersetzt, kommt im Quiz nicht vor. Punkte unter der Karte = dein Lernstand.</p></div>`;
  const g=$('#g');
- const draw=()=>{const f=LQ.trim().toLowerCase();const list=(st.set==='all'?S:S.filter(s=>s.i)).filter(s=>(!LF||s.v.includes(LF))&&(!f||s.k.toLowerCase().includes(f)||s.t.toLowerCase().includes(f)||nr(s)===f));
+ const draw=()=>{const f=LQ.trim().toLowerCase();const list=S.filter(s=>(s.o?st.set==='all':inSet(s))).filter(s=>(!LF||s.v.includes(LF))&&(!f||s.k.toLowerCase().includes(f)||s.t.toLowerCase().includes(f)||nr(s)===f));
   $('#cnt').textContent=list.length+(list.length===1?' Symbol':' Symbole')+(st.hide?' · Namen verborgen, Karte antippen zum Aufdecken':' · Karte antippen für die Erklärung');
   g.classList.toggle('hide',!!st.hide);
   g.innerHTML=list.map(s=>`<button class="tile${s.o?' old':''}" data-n="${s.n}"><span class="timg"><img src="${s.src}" alt=""></span><span class="tx"><span class="tk">${esc(s.k)}</span><span class="tn">${esc(s.t)}</span><span class="lvl" aria-label="Lernstand ${lv(s)} von 5">${[1,2,3,4,5].map(i=>`<i class="${i<=lv(s)?'f':''}"></i>`).join('')}</span></span></button>`).join('')||'<p class="hint">Nichts gefunden.</p>'};
