@@ -325,6 +325,9 @@ function nextQ(){if(R.i>=R.q.length)return endQ();scrollTo(0,0);
  app.innerHTML=`<div class="scr quiz"><header class="qbar"><button class="ib" id="cls" aria-label="Runde beenden">${ic('x')}</button><div class="qprog"><i style="width:${R.i/R.q.length*100}%"></i></div><span class="qcount">${R.test?'<b class="tpill">Test</b>':''}${R.i+1}/${R.q.length}</span></header>
 <div class="qhead"><p class="qq">${MODES[m].q}</p><span class="chip${R.stk?' hot':''}" title="Serie">${ic('flame')}${R.stk}</span></div>${body}<div id="sp" style="flex:none"></div></div><div class="sheet" id="sh" aria-live="polite"></div>`;
  $('#cls').onclick=back;
+ /* nach der Antwort: Tippen irgendwo (außer X) = Weiter */
+ const tapNext=e=>{if(R&&R.done&&Date.now()-R.dt>350&&!e.target.closest('#cls,#nx')){e.preventDefault();R.i++;nextQ()}};
+ app.querySelector('.scr.quiz').addEventListener('click',tapNext);$('#sh').addEventListener('click',tapNext);
  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.j));
  if(m==='kz'){const ti=$('#ti');$('#tf').onsubmit=e=>{e.preventDefault();if(!R.done&&ti.value.trim())check(ti.value)};$('#skip').onclick=()=>{if(!R.done)check('')};ti.focus({preventScroll:true})}
 }
@@ -333,7 +336,7 @@ function answer(j){if(R.done)return;const ok=R.o[j]===R.cur;
  grade(ok)}
 const norm=v=>v.toUpperCase().replace(/\s/g,'').replace(/UE/g,'Ü').replace(/OE/g,'Ö');
 function check(v){const ti=$('#ti'),k=R.cur.k;const ok=!!v.trim()&&[k,...k.split('/')].some(x=>norm(v)===norm(x));ti.readOnly=true;ti.classList.add(ok?'ok':'bad');ti.blur();grade(ok)}
-function grade(ok){const s=R.cur;R.done=true;
+function grade(ok){const s=R.cur;R.done=true;R.dt=Date.now();
  if(ok){R.ok++;R.stk++;const p=10+Math.min(R.stk,10)*2;R.pts+=p;st.pts+=p;st.lv[s.n]=Math.min(lv(s)+1,5);if(R.stk>st.best)st.best=R.stk}
  else{R.stk=0;st.lv[s.n]=Math.max(lv(s)-2,0);R.miss.push(s);R.mty.push(R.cm)}save();
  R.tn[R.cm]=(R.tn[R.cm]||0)+1;if(ok)R.tk[R.cm]=(R.tk[R.cm]||0)+1;
