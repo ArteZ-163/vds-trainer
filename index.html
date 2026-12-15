@@ -118,6 +118,14 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-user-selec
 .sheet.show{transform:none;visibility:visible}
 .sheet.ok{background:color-mix(in srgb,var(--ok) 13%,var(--sf))}.sheet.bad{background:color-mix(in srgb,var(--bad) 12%,var(--sf))}
 .sh-top{display:flex;align-items:center;gap:14px}
+.sh-top+.btn{margin-top:14px}
+#bsc .tlbl{margin:18px 0 8px;font-size:13px;font-weight:600;color:var(--mut)}
+.tchips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tchips button{display:flex;align-items:center;gap:9px;min-height:50px;padding:8px 11px;border:1px solid var(--line);border-radius:14px;background:transparent;text-align:left;font-size:14px;font-weight:600;line-height:1.2;color:var(--mut)}
+.tchips button .ic{width:20px;height:20px;color:var(--pri)}
+.tchips button.on{border-color:var(--prb);background:color-mix(in srgb,var(--prb) 18%,transparent);color:var(--ink)}
+.tchips em{display:block;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ok);margin-top:2px}
+.tgo{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:16px}
 .kzb{flex:none;font:700 26px/1 "Space Grotesk",sans-serif;color:#fff;padding:10px 12px;border-radius:14px;min-width:64px;text-align:center;background:var(--prb)}
 .ok .kzb{background:var(--ok)}.bad .kzb{background:var(--bad)}
 .verdict{margin:0;display:flex;align-items:center;gap:6px;font-weight:700;font-size:16px}
@@ -283,10 +291,12 @@ ${PWA&&!standalone()?`<button class="install" id="inst">${ic('dl')}<span><b>Als 
  $('#tst').onclick=testPick;
  app.querySelectorAll('.lens button').forEach(b=>b.onclick=()=>{st.len=+b.dataset.l;save();app.querySelectorAll('.lens button').forEach(x=>x.classList.toggle('on',x===b))});
 }
-function testPick(){const n=active().length;
- openBS(`<h2 class="bst">Test: alle ${n} Symbole</h2><p class="hint">Jedes Symbol kommt genau einmal dran, in zufälliger Reihenfolge. Am Ende siehst du Note, Zeit und alle Fehler.</p>
-<nav class="modes tpick">${Object.entries(TESTS).map(([k,v])=>modeLink('test-'+k,v.t+(k==='mix'?' <em>empfohlen</em>':''),v.d,k)).join('')}</nav>`);
- $('#bsc').querySelectorAll('.mode').forEach(a=>a.onclick=()=>{fromHome=true})}
+function testPick(){const n=active().length;if(!TESTS[st.tt])st.tt='mix';
+ openBS(`<h2 class="bst">Test: alle ${n} Symbole</h2><p class="hint">Jedes Symbol genau einmal, zufällige Reihenfolge. Am Ende: Note, Zeit und Fehler.</p>
+<p class="tlbl">Was wird abgefragt?</p><div class="tchips">${Object.entries(TESTS).map(([k,v])=>`<button data-t="${k}" class="${st.tt===k?'on':''}" aria-pressed="${st.tt===k}">${ic(k)}<span>${k==='mix'?'Gemischt <em>empfohlen</em>':v.t}</span></button>`).join('')}</div>
+<a class="btn pri wide tgo" id="tgo" href="#test-${st.tt}">Test starten</a>`);
+ const go=$('#tgo');go.onclick=()=>{fromHome=true};
+ $('#bsc').querySelectorAll('.tchips button').forEach(b=>b.onclick=()=>{st.tt=b.dataset.t;save();go.href='#test-'+st.tt;$('#bsc').querySelectorAll('.tchips button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))})})}
 
 /* Quiz */
 function run(m,q,ty,test,prac){R={m,q,ty,test,prac,i:0,ok:0,miss:[],mty:[],pts:0,stk:0,t0:Date.now(),tn:{},tk:{}};nextQ()}
