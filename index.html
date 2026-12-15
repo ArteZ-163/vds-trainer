@@ -48,7 +48,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-user-selec
 .seg button small{font:600 13px "Space Grotesk",sans-serif;opacity:.8;margin-left:6px}
 .seg button.on{background:var(--prb);color:#fff}
 .lenrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px;font-size:14px;color:var(--mut);font-weight:600}
-.lens{display:flex;gap:4px;padding:3px;background:var(--sf);border:1px solid var(--line);border-radius:12px}
+.lens{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:3px;background:var(--sf2);border:1px solid var(--line);border-radius:12px}
 .lens button{border:0;background:transparent;border-radius:9px;min-width:40px;min-height:36px;font:600 14px "Space Grotesk",sans-serif;color:var(--mut)}
 .lens button.on{background:var(--prb);color:#fff}
 .hint{font-size:13px;color:var(--mut);margin:8px 0 0}.center{text-align:center}
@@ -256,7 +256,7 @@ theme(st.theme);
 /* Navigation über #hash: Zurück-Taste am Handy führt zur Startseite */
 let R=null,fromHome=false;
 function back(){if(fromHome){fromHome=false;history.back()}else location.hash=''}
-function route(){const h=location.hash.slice(1),d=$('#bs');if(d.open)d.close();scrollTo(0,0);if(MODES[h])startQuiz(h);else if(h.startsWith('test-')&&TESTS[h.slice(5)])startTest(h.slice(5));else if(h==='lernen')lex();else home()}
+function route(){const h=location.hash.slice(1),d=$('#bs');if(d.open)d.close();scrollTo(0,0);if(MODES[h]||h==='mix')startQuiz(h);else if(h.startsWith('test-')&&TESTS[h.slice(5)])startTest(h.slice(5));else if(h==='lernen')lex();else home()}
 addEventListener('hashchange',route);
 
 const segBtns=()=>Object.entries(SETS).map(([k,v])=>`<button data-s="${k}" class="${st.set===k?'on':''}">${v.l}<small>${S.filter(s=>!s.o&&inSet(s,k)).length}</small></button>`).join('');
@@ -273,13 +273,9 @@ function home(){R=null;
 <div class="stats"><span>${ic('bolt')}<b>${st.pts}</b> Punkte</span><span>${ic('flame','fl')}<b>${st.best}</b> beste Serie</span></div></section>
 <div class="seg">${segBtns()}</div>
 <p class="hint center">${SETS[st.set].h}</p>
-<h2 class="sec">Prüfen</h2>
-<nav class="modes"><button class="mode" id="tst"><span class="mi">${ic('test')}</span><span class="mt"><b>Test: alle ${a.length} Symbole</b><small>Jedes Symbol genau einmal, mit Note</small></span>${ic('next','chev')}</button></nav>
-<div class="lenrow"><span>Fragen pro Runde</span><div class="lens">${[5,10,15,20,30].map(n=>`<button data-l="${n}" class="${st.len===n?'on':''}">${n}</button>`).join('')}</div></div>
-<h2 class="sec">Namen lernen</h2>
-<nav class="modes">${['name','sym'].map(m=>modeLink(m,MODES[m].t,MODES[m].d)).join('')}</nav>
-<h2 class="sec">Kurzzeichen lernen</h2>
-<nav class="modes">${['kzw','kzs','kz'].map(m=>modeLink(m,MODES[m].t,MODES[m].d)).join('')}</nav>
+<h2 class="sec">Lernen</h2>
+<nav class="modes"><button class="mode" id="prc"><span class="mi">${ic('bolt')}</span><span class="mt"><b>Üben</b><small>${st.len} Fragen, Schwaches kommt öfter dran</small></span>${ic('next','chev')}</button>
+<button class="mode" id="tst"><span class="mi">${ic('test')}</span><span class="mt"><b>Test: alle ${a.length} Symbole</b><small>Jedes Symbol genau einmal, mit Note</small></span>${ic('next','chev')}</button></nav>
 <h2 class="sec">Nachschlagen</h2>
 <nav class="modes">${modeLink('lernen','Lernkarten','Alle Symbole mit Erklärung')}</nav>
 ${PWA&&!standalone()?`<button class="install" id="inst">${ic('dl')}<span><b>Als App installieren</b><small>Auf den Startbildschirm, läuft auch offline</small></span></button>`:''}
@@ -288,20 +284,25 @@ ${PWA&&!standalone()?`<button class="install" id="inst">${ic('dl')}<span><b>Als 
  bindSeg(home);
  app.querySelectorAll('.mode').forEach(a=>a.onclick=()=>{fromHome=true});
  const ib=$('#inst');if(ib)ib.onclick=install;
- $('#tst').onclick=testPick;
- app.querySelectorAll('.lens button').forEach(b=>b.onclick=()=>{st.len=+b.dataset.l;save();app.querySelectorAll('.lens button').forEach(x=>x.classList.toggle('on',x===b))});
+ $('#tst').onclick=()=>pick(true);
+ $('#prc').onclick=()=>pick(false);
 }
-function testPick(){const n=active().length;if(!TESTS[st.tt])st.tt='mix';
- openBS(`<h2 class="bst">Test: alle ${n} Symbole</h2><p class="hint">Jedes Symbol genau einmal, zufällige Reihenfolge. Am Ende: Note, Zeit und Fehler.</p>
-<p class="tlbl">Was wird abgefragt?</p><div class="tchips">${Object.entries(TESTS).map(([k,v])=>`<button data-t="${k}" class="${st.tt===k?'on':''}" aria-pressed="${st.tt===k}">${ic(k)}<span>${k==='mix'?'Gemischt <em>empfohlen</em>':v.t}</span></button>`).join('')}</div>
-<a class="btn pri wide tgo" id="tgo" href="#test-${st.tt}">Test starten</a>`);
- const go=$('#tgo');go.onclick=()=>{fromHome=true};
- $('#bsc').querySelectorAll('.tchips button').forEach(b=>b.onclick=()=>{st.tt=b.dataset.t;save();go.href='#test-'+st.tt;$('#bsc').querySelectorAll('.tchips button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))})})}
+/* Gemeinsame Auswahl für Üben und Test */
+function pick(test){const n=active().length,key=test?'tt':'pt';if(!TESTS[st[key]])st[key]='mix';
+ const href=()=>(test?'#test-':'#')+st[key];
+ openBS(`<h2 class="bst">${test?`Test: alle ${n} Symbole`:'Üben'}</h2><p class="hint">${test?'Jedes Symbol genau einmal, zufällige Reihenfolge. Am Ende: Note, Zeit und Fehler.':'Symbole, die du noch nicht kannst, kommen öfter dran.'}</p>
+<p class="tlbl">Was wird abgefragt?</p><div class="tchips">${Object.entries(TESTS).map(([k,v])=>`<button data-t="${k}" class="${st[key]===k?'on':''}" aria-pressed="${st[key]===k}">${ic(k)}<span>${k==='mix'?'Gemischt <em>empfohlen</em>':v.t}</span></button>`).join('')}</div>
+${test?'':`<p class="tlbl">Fragen pro Runde</p><div class="lens">${[5,10,15,20,30].map(x=>`<button data-l="${x}" class="${st.len===x?'on':''}">${x}</button>`).join('')}</div>`}
+<a class="btn pri wide tgo" id="tgo" href="${href()}">${test?'Test starten':'Los geht’s'}</a>`);
+ const go=$('#tgo'),bs=$('#bsc');go.onclick=()=>{fromHome=true};
+ bs.querySelectorAll('.tchips button').forEach(b=>b.onclick=()=>{st[key]=b.dataset.t;save();go.href=href();bs.querySelectorAll('.tchips button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))})});
+ bs.querySelectorAll('.lens button').forEach(b=>b.onclick=()=>{st.len=+b.dataset.l;save();bs.querySelectorAll('.lens button').forEach(x=>x.classList.toggle('on',x===b))})}
 
 /* Quiz */
 function run(m,q,ty,test,prac){R={m,q,ty,test,prac,i:0,ok:0,miss:[],mty:[],pts:0,stk:0,t0:Date.now(),tn:{},tk:{}};nextQ()}
 function startQuiz(m){const p=active();const w=p.map(s=>({s,w:Math.random()*(1+lv(s)*1.6)})).sort((a,b)=>a.w-b.w);
- run(m,w.slice(0,Math.min(st.len,p.length)).map(x=>x.s),null,false,false)}
+ const q=w.slice(0,Math.min(st.len,p.length)).map(x=>x.s),T=['name','sym','kzw','kzs'];
+ run(m,q,m==='mix'?shuf(q.map((_,i)=>T[i%4])):null,false,false)}
 /* Test: jedes Symbol genau einmal; gemischt = Fragetypen gleich verteilt */
 function startTest(m){const q=shuf(active().slice()),T=['name','sym','kzw','kzs'];
  run(m,q,m==='mix'?shuf(q.map((_,i)=>T[i%4])):null,true,false)}
