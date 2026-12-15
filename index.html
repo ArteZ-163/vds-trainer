@@ -227,7 +227,7 @@ const nr=s=>s.n.replace(/^0+/,''),lv=s=>st.lv[s.n]||0;
 /* BMA-Auswahl aus LF09b "BMA Ausgewählte Symbole (VdS 2135)" */
 const BMA=new Set(['062','044','050','052','075','071','063','067','069','060','054','055','053','051','042','047','041','045','090']);
 const inSet=(s,k=st.set)=>k==='all'||(k==='bma'?BMA.has(s.n):s.i);
-const SETS={imp:{l:'EMA',h:'36 wichtige EMA-Symbole'},bma:{l:'BMA',h:'19 wichtige BMA-Symbole (LF09b + LKM)'},all:{l:'Alle',h:'Alle gültigen Symbole der VdS 2135'}};
+const SETS={imp:{l:'EMA',h:'36 wichtige EMA-Symbole'},bma:{l:'BMA',h:'19 wichtige BMA-Symbole'},all:{l:'Alle',h:'Alle gültigen Symbole der VdS 2135'}};
 const active=()=>S.filter(s=>!s.o&&inSet(s));
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const I={x:'<path d="M18 6 6 18M6 6l12 12"/>',back:'<path d="m15 18-6-6 6-6"/>',next:'<path d="m9 18 6-6-6-6"/>',
@@ -272,6 +272,7 @@ function home(){R=null;
 <p class="note">Ein Symbol gilt als gelernt, wenn du es 3-mal richtig beantwortet hast. Ein Fehler zählt 2 zurück.</p>
 <div class="stats"><span>${ic('bolt')}<b>${st.pts}</b> Punkte</span><span>${ic('flame','fl')}<b>${st.best}</b> beste Serie</span></div></section>
 <div class="seg">${segBtns()}</div>
+<p class="hint center">${SETS[st.set].h}</p>
 <h2 class="sec">Lernen</h2>
 <nav class="modes"><button class="mode" id="prc"><span class="mi">${ic('bolt')}</span><span class="mt"><b>Üben</b><small>${st.len} Fragen, Schwaches kommt öfter dran</small></span>${ic('next','chev')}</button>
 <button class="mode" id="tst"><span class="mi">${ic('test')}</span><span class="mt"><b>Test: alle ${a.length} Symbole</b><small>Jedes Symbol genau einmal, mit Note</small></span>${ic('next','chev')}</button></nav>
